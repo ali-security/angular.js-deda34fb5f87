@@ -3813,8 +3813,11 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           (nodeName === "image") && (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref')
       ) {
         return $sce.MEDIA_URL;
-      } else if (nodeName === 'a' && (attrNormalizedName === 'href' ||
-                                 attrNormalizedName === 'ngHref')) {
+      } else if (
+          // area[href] is a link just like a[href] and must be sanitized the same way
+          (nodeName === 'a' || nodeName === 'area') &&
+          (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref')
+      ) {
         return $sce.URL;
       }
     }
