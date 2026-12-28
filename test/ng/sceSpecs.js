@@ -520,6 +520,26 @@ describe('SCE', function() {
           // The * wildcard does not match ';'
           expect(function() { $sce.getTrustedResourceUrl('http://example-com/foo;bar'); }).toThrowMinErr(
             '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: http://example-com/foo;bar');
+          // The * wildcard does not match '@'
+          expect(function() { $sce.getTrustedResourceUrl('http://example.com/foo@bar'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: http://example.com/foo@bar');
+        }
+      ));
+
+      it('should not allow the * wildcard to match across the userinfo and host of a URL', runTest(
+        {
+          trustedUrls: ['https://myapp-*.example.com/**', 'https://example.com:*/**'],
+          bannedUrls: []
+        }, function($sce) {
+          // Legitimate URLs are still allowed.
+          expect($sce.getTrustedResourceUrl('https://myapp-1.example.com/foo')).toEqual('https://myapp-1.example.com/foo');
+          expect($sce.getTrustedResourceUrl('https://example.com:8080/foo')).toEqual('https://example.com:8080/foo');
+          // The host of this URL is "evil.example.com"; "myapp-x" is only the userinfo.
+          expect(function() { $sce.getTrustedResourceUrl('https://myapp-x@evil.example.com/'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: https://myapp-x@evil.example.com/');
+          // The host of this URL is "evil"; "example.com:x" is only the userinfo.
+          expect(function() { $sce.getTrustedResourceUrl('https://example.com:x@evil/'); }).toThrowMinErr(
+            '$sce', 'insecurl', 'Blocked loading resource from url not allowed by $sceDelegate policy.  URL: https://example.com:x@evil/');
         }
       ));
 
